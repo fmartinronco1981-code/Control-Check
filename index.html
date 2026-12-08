@@ -52,6 +52,10 @@
     // =========================================================================
     const STORAGE_KEY = 'obracheck_v2_state';
     const SB_CONFIG_KEY = 'obracheck_v2_supabase_cfg';
+    const DEFAULT_SB_CONFIG = {
+      url: 'https://usfjjsrtdbznajthqnet.supabase.co',
+      anonKey: 'sb_publishable_pRyN1o8WHdJl5jXTI4aX4g_XI_dGvtC'
+    };
     const DEVICE_UUID_KEY = 'obracheck_device_uuid';
 
     let supabaseClient = null;
@@ -183,9 +187,14 @@
 
     async function initSupabaseFromStorage() {
       const cfgRaw = localStorage.getItem(SB_CONFIG_KEY);
-      if (!cfgRaw) return;
+      let cfg = DEFAULT_SB_CONFIG;
+      if (cfgRaw) {
+        try {
+          const parsed = JSON.parse(cfgRaw);
+          if (parsed && parsed.url && parsed.anonKey) cfg = parsed;
+        } catch (e) {}
+      }
       try {
-        const cfg = JSON.parse(cfgRaw);
         if (!cfg.url || !cfg.anonKey) return;
         supabaseClient = window.supabase.createClient(cfg.url, cfg.anonKey);
         isSupabaseReady = true;
